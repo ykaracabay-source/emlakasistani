@@ -153,6 +153,9 @@
             page-break-after: avoid;
         }
         .a4-paper p, .a4-paper div { margin-bottom: 4px; }
+        .a4-paper ul { list-style-type: disc; padding-left: 22px; margin: 4px 0 8px 0; }
+        .a4-paper ol { list-style-type: decimal; padding-left: 22px; margin: 4px 0 8px 0; }
+        .a4-paper li { margin-bottom: 3px; }
         .a4-paper table {
             width: 100%;
             border-collapse: collapse;
@@ -647,51 +650,56 @@
                 </div>
 
                 <!-- SEKME 3: METİN DÜZENİ -->
-                <div id="tab-metin" onmousedown="event.preventDefault()" class="studio-tab-pane hidden px-4 py-2.5 flex-wrap justify-center items-center gap-2 bg-white">
+                <div id="tab-metin" onmousedown="handleMetinTabMouseDown(event)" class="studio-tab-pane hidden px-4 py-2.5 flex-wrap justify-center items-center gap-2 bg-white">
                     <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg p-1">
-                        <button onclick="formatText('removeFormat')" title="Biçimi Temizle" class="hover:bg-slate-200 px-2.5 py-1 rounded text-xs font-semibold text-rose-700 flex items-center gap-1">
+                        <button type="button" onclick="clearEditorFormatting()" title="Biçimi Temizle" class="hover:bg-slate-200 px-2.5 py-1 rounded text-xs font-semibold text-rose-700 flex items-center gap-1">
                             <i class="fa-solid fa-eraser"></i> Biçimi Temizle
                         </button>
                     </div>
 
                     <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg p-1">
-                        <select onchange="formatTextParam('fontName', this.value)" class="text-xs bg-white border border-slate-300 rounded px-2 py-1 text-slate-700">
+                        <select id="fontFamilySelect" onchange="changeEditorFontFamily(this.value)" class="text-xs bg-white border border-slate-300 rounded px-2 py-1 text-slate-700 cursor-pointer">
+                            <option value="">Yazı Tipi ▾</option>
                             <option value="Times New Roman">Times New Roman</option>
                             <option value="Arial">Arial</option>
                             <option value="Segoe UI">Segoe UI</option>
                             <option value="Georgia">Georgia</option>
                         </select>
-                        <select id="lineHeightSelect" onchange="changeLineHeight(this.value)" class="text-xs bg-white border border-slate-300 rounded px-2 py-1 text-slate-700">
+                        <select id="lineHeightSelect" onchange="changeLineHeight(this.value)" class="text-xs bg-white border border-slate-300 rounded px-2 py-1 text-slate-700 cursor-pointer">
                             <option value="">Satır Aralığı ↕</option>
                             <option value="1.05">1.05 (Sıkı)</option>
                             <option value="1.25">1.25 (Standart)</option>
                             <option value="1.45">1.45 (Ferah)</option>
                             <option value="1.65">1.65 (Geniş)</option>
                         </select>
-                        <button onclick="changeFontSize('increase')" title="Yazı Büyüt" class="hover:bg-slate-200 px-2 py-1 rounded text-xs font-bold text-emerald-700">A+</button>
-                        <button onclick="changeFontSize('decrease')" title="Yazı Küçült" class="hover:bg-slate-200 px-2 py-1 rounded text-xs font-bold text-amber-700">A-</button>
+                        <button type="button" onclick="changeFontSize('increase')" title="Yazı Büyüt" class="hover:bg-slate-200 px-2 py-1 rounded text-xs font-bold text-emerald-700">A+</button>
+                        <button type="button" onclick="changeFontSize('decrease')" title="Yazı Küçült" class="hover:bg-slate-200 px-2 py-1 rounded text-xs font-bold text-amber-700">A-</button>
                     </div>
 
                     <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg p-1">
-                        <button onclick="formatText('bold')" title="Kalın" class="hover:bg-slate-200 px-2.5 py-1 rounded text-slate-800"><i class="fa-solid fa-bold"></i></button>
-                        <button onclick="formatText('italic')" title="İtalik" class="hover:bg-slate-200 px-2.5 py-1 rounded text-slate-800"><i class="fa-solid fa-italic"></i></button>
-                        <button onclick="formatText('underline')" title="Altı Çizili" class="hover:bg-slate-200 px-2.5 py-1 rounded text-slate-800"><i class="fa-solid fa-underline"></i></button>
-                        <label class="hover:bg-slate-200 px-2 py-1 rounded flex items-center gap-1 cursor-pointer" title="Yazı Rengi">
-                            <i class="fa-solid fa-palette text-rose-600 text-xs"></i>
-                            <input type="color" oninput="formatTextParam('foreColor', this.value)" class="w-4 h-4 border-0 bg-transparent cursor-pointer">
-                        </label>
-                        <label class="hover:bg-slate-200 px-2 py-1 rounded flex items-center gap-1 cursor-pointer" title="Fosforlu Vurgu">
-                            <i class="fa-solid fa-highlighter text-amber-500 text-xs"></i>
-                            <input type="color" value="#fef08a" oninput="formatTextParam('hiliteColor', this.value)" class="w-4 h-4 border-0 bg-transparent cursor-pointer">
-                        </label>
+                        <button type="button" onclick="formatText('bold')" title="Kalın" class="hover:bg-slate-200 px-2.5 py-1 rounded text-slate-800"><i class="fa-solid fa-bold"></i></button>
+                        <button type="button" onclick="formatText('italic')" title="İtalik" class="hover:bg-slate-200 px-2.5 py-1 rounded text-slate-800"><i class="fa-solid fa-italic"></i></button>
+                        <button type="button" onclick="formatText('underline')" title="Altı Çizili" class="hover:bg-slate-200 px-2.5 py-1 rounded text-slate-800"><i class="fa-solid fa-underline"></i></button>
+                        <div class="hover:bg-slate-200 px-1.5 py-1 rounded flex items-center gap-1" title="Yazı Rengi (İkona tıklayarak anında uygula veya kutudan renk seç)">
+                            <button type="button" onclick="applyInstantColor('foreColor', 'foreColorPicker')" class="text-rose-600 text-xs px-0.5 cursor-pointer">
+                                <i class="fa-solid fa-palette"></i>
+                            </button>
+                            <input type="color" id="foreColorPicker" value="#dc2626" oninput="previewTextColor('foreColor', this.value)" class="w-4 h-4 border-0 bg-transparent cursor-pointer">
+                        </div>
+                        <div class="hover:bg-slate-200 px-1.5 py-1 rounded flex items-center gap-1" title="Fosforlu Vurgu (İkona tıklayarak anında uygula veya kutudan renk seç)">
+                            <button type="button" onclick="applyInstantColor('hiliteColor', 'hiliteColorPicker')" class="text-amber-500 text-xs px-0.5 cursor-pointer">
+                                <i class="fa-solid fa-highlighter"></i>
+                            </button>
+                            <input type="color" id="hiliteColorPicker" value="#fef08a" oninput="previewTextColor('hiliteColor', this.value)" class="w-4 h-4 border-0 bg-transparent cursor-pointer">
+                        </div>
                     </div>
 
                     <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg p-1">
-                        <button onclick="formatText('justifyLeft')" title="Sola Hizala" class="hover:bg-slate-200 px-2.5 py-1 rounded text-slate-700"><i class="fa-solid fa-align-left"></i></button>
-                        <button onclick="formatText('justifyCenter')" title="Ortala" class="hover:bg-slate-200 px-2.5 py-1 rounded text-slate-700"><i class="fa-solid fa-align-center"></i></button>
-                        <button onclick="formatText('justifyRight')" title="Sağa Hizala" class="hover:bg-slate-200 px-2.5 py-1 rounded text-slate-700"><i class="fa-solid fa-align-right"></i></button>
-                        <button onclick="customJustify()" title="İki Yana Yasla" class="hover:bg-slate-200 px-2.5 py-1 rounded text-slate-700"><i class="fa-solid fa-align-justify"></i></button>
-                        <button onclick="formatText('insertUnorderedList')" title="Madde İşareti" class="hover:bg-slate-200 px-2.5 py-1 rounded text-slate-700"><i class="fa-solid fa-list-ul"></i></button>
+                        <button type="button" onclick="formatText('justifyLeft')" title="Sola Hizala" class="hover:bg-slate-200 px-2.5 py-1 rounded text-slate-700"><i class="fa-solid fa-align-left"></i></button>
+                        <button type="button" onclick="formatText('justifyCenter')" title="Ortala" class="hover:bg-slate-200 px-2.5 py-1 rounded text-slate-700"><i class="fa-solid fa-align-center"></i></button>
+                        <button type="button" onclick="formatText('justifyRight')" title="Sağa Hizala" class="hover:bg-slate-200 px-2.5 py-1 rounded text-slate-700"><i class="fa-solid fa-align-right"></i></button>
+                        <button type="button" onclick="customJustify()" title="İki Yana Yasla" class="hover:bg-slate-200 px-2.5 py-1 rounded text-slate-700"><i class="fa-solid fa-align-justify"></i></button>
+                        <button type="button" onclick="formatText('insertUnorderedList')" title="Madde İşareti" class="hover:bg-slate-200 px-2.5 py-1 rounded text-slate-700"><i class="fa-solid fa-list-ul"></i></button>
                     </div>
                 </div>
 
@@ -5316,27 +5324,39 @@
                             continue;
                         }
 
-                        if (tag === 'P' || tag === 'DIV') {
+                       if (tag === 'P' || tag === 'DIV') {
                             await flushInlineBuffer();
                             const childKeep = ctxOpts.keepLines || child.classList?.contains('keep-together');
                             const pAlign = mapTextAlignToOOXML(child.style?.textAlign || ctxOpts.defaultAlign || 'left');
-                            let lineTw = 310;
+                            let lineTw = ctxOpts.lineTwips || 310;
                             if (child.style?.lineHeight) {
                                 const lh = parseFloat(child.style.lineHeight);
                                 if (!isNaN(lh) && lh > 0.7 && lh < 4) lineTw = Math.round(lh * 240);
+                            }
+                            let pFont = ctxOpts.font || 'Times New Roman';
+                            if (child.style?.fontFamily) pFont = cleanFontName(child.style.fontFamily);
+                            let pHalfPt = ctxOpts.defaultHalfPt || 22;
+                            if (child.style?.fontSize) {
+                                const fsVal = parseFloat(child.style.fontSize);
+                                if (child.style.fontSize.includes('pt')) pHalfPt = Math.round(fsVal * 2);
+                                else if (child.style.fontSize.includes('px')) pHalfPt = Math.round(fsVal * 1.5);
                             }
 
                             if (hasBlockChildren(child)) {
                                 xmlOut += await serializeContainerBlocks(child, Object.assign({}, ctxOpts, {
                                     defaultAlign: pAlign,
                                     keepLines: childKeep,
-                                    lineTwips: lineTw
+                                    lineTwips: lineTw,
+                                    font: pFont,
+                                    defaultHalfPt: pHalfPt
                                 }));
                             } else {
                                 xmlOut += await buildParagraphXML(child, Object.assign({}, ctxOpts, {
                                     align: pAlign,
                                     keepLines: childKeep,
-                                    lineTwips: lineTw
+                                    lineTwips: lineTw,
+                                    font: pFont,
+                                    defaultHalfPt: pHalfPt
                                 }));
                             }
                             continue;
@@ -5760,43 +5780,412 @@
             showToast('Sayfa kesme noktası eklendi.');
         }
 
+        let lockedToolbarRange = null;
+        let colorSnapshotTimer = null;
+
+        // Kağıt içi seçimi her an (klavye, fare sürükleme, Ctrl+A dahil) canlı takip et
+        document.addEventListener('selectionchange', function() {
+            const editor = document.getElementById('a4Document');
+            if (!editor || document.activeElement !== editor) return;
+            const sel = window.getSelection();
+            if (!sel || sel.rangeCount === 0) return;
+            const r = sel.getRangeAt(0);
+            const anc = r.commonAncestorContainer.nodeType === 3 ? r.commonAncestorContainer.parentElement : r.commonAncestorContainer;
+            if (editor.contains(r.commonAncestorContainer) && !anc?.closest('#epa-kurumsal-antet, #epa-kurumsal-footer')) {
+                savedSelectionRange = r.cloneRange();
+                lockedToolbarRange = null;
+            }
+        });
+
+        function handleMetinTabMouseDown(event) {
+            saveCurrentEditorSelection();
+            if (savedSelectionRange) {
+                lockedToolbarRange = savedSelectionRange.cloneRange();
+            }
+            // Select ve color inputların doğal açılmasına izin ver, butonlarda odak kaybını engelle
+            if (!event.target.closest('select, input, option, label')) {
+                event.preventDefault();
+            }
+        }
+
+        function restoreEditorSelection() {
+            const editor = document.getElementById('a4Document');
+            if (!editor) return false;
+            const targetRange = lockedToolbarRange || savedSelectionRange;
+            editor.focus({ preventScroll: true });
+            if (targetRange && editor.contains(targetRange.commonAncestorContainer)) {
+                try {
+                    const sel = window.getSelection();
+                    sel.removeAllRanges();
+                    sel.addRange(targetRange);
+                    return true;
+                } catch (e) {
+                    return false;
+                }
+            }
+            return false;
+        }
+
+        function syncSavedRangeAfterCommand() {
+            const editor = document.getElementById('a4Document');
+            const sel = window.getSelection();
+            if (sel && sel.rangeCount > 0 && editor.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+                savedSelectionRange = sel.getRangeAt(0).cloneRange();
+                lockedToolbarRange = savedSelectionRange.cloneRange();
+            }
+        }
+
         function formatText(cmd) {
-            document.getElementById('a4Document').focus();
+            restoreEditorSelection();
             document.execCommand(cmd, false, null);
+            syncSavedRangeAfterCommand();
             markDocumentModified('Metin Biçimlendirme');
         }
 
         function formatTextParam(cmd, val) {
-            document.getElementById('a4Document').focus();
-            document.execCommand(cmd, false, val);
+            restoreEditorSelection();
+            if (!document.execCommand(cmd, false, val) && cmd === 'hiliteColor') {
+                document.execCommand('backColor', false, val);
+            }
+            syncSavedRangeAfterCommand();
             markDocumentModified('Metin Stili');
         }
 
-        let currentEditorFontStep = 3;
+        function previewTextColor(cmd, val) {
+            if (!restoreEditorSelection()) {
+                showToast('Lütfen önce kağıt üzerinde renklendirmek istediğiniz metni seçin.', 'warning');
+                return;
+            }
+            if (!document.execCommand(cmd, false, val) && cmd === 'hiliteColor') {
+                document.execCommand('backColor', false, val);
+            }
+            syncSavedRangeAfterCommand();
+            clearTimeout(colorSnapshotTimer);
+            colorSnapshotTimer = setTimeout(() => {
+                markDocumentModified(cmd === 'hiliteColor' ? 'Fosforlu Vurgu' : 'Yazı Rengi');
+            }, 450);
+        }
+
+        function applyInstantColor(cmd, inputId) {
+            const val = document.getElementById(inputId)?.value || (cmd === 'hiliteColor' ? '#fef08a' : '#dc2626');
+            if (!restoreEditorSelection()) {
+                showToast('Lütfen önce kağıt üzerinde metni fareyle seçin.', 'warning');
+                return;
+            }
+            formatTextParam(cmd, val);
+        }
+
+        function clearEditorFormatting() {
+            const editor = document.getElementById('a4Document');
+            if (!restoreEditorSelection()) {
+                showToast('Lütfen önce biçimini temizlemek istediğiniz metni seçin.', 'warning');
+                return;
+            }
+            const sel = window.getSelection();
+            document.execCommand('removeFormat', false, null);
+
+            if (sel && sel.rangeCount > 0) {
+                const range = sel.getRangeAt(0);
+                editor.querySelectorAll('p, div, li, td, th, span, font').forEach(el => {
+                    if (el.closest('#epa-kurumsal-antet, #epa-kurumsal-footer, .page-break-indicator')) return;
+                    if (!range.intersectsNode(el)) return;
+                    if (el.classList.contains('dynamic-field')) {
+                        el.style.fontFamily = '';
+                        el.style.fontSize = '';
+                        return;
+                    }
+                    if (el.style) {
+                        el.style.fontFamily = '';
+                        el.style.fontSize = '';
+                        el.style.lineHeight = '';
+                        if (['SPAN', 'FONT'].includes(el.tagName)) {
+                            el.style.color = '';
+                            el.style.backgroundColor = '';
+                        }
+                    }
+                });
+            }
+            syncSavedRangeAfterCommand();
+            markDocumentModified('Biçimi Temizle');
+            showToast('Seçili alanın metin biçimi temizlendi.', 'info');
+        }
+
+        const EDITOR_FONT_STACKS = {
+            'Times New Roman': "'Times New Roman', Times, serif",
+            'Arial': "Arial, Helvetica, sans-serif",
+            'Segoe UI': "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+            'Georgia': "Georgia, serif"
+        };
+
+        function changeEditorFontFamily(fontVal) {
+            const selectEl = document.getElementById('fontFamilySelect');
+            if (!fontVal) return;
+            const fontStack = EDITOR_FONT_STACKS[fontVal] || fontVal;
+            const editor = document.getElementById('a4Document');
+            const hasRestored = restoreEditorSelection();
+            const sel = window.getSelection();
+
+            if (!hasRestored || !sel || sel.rangeCount === 0 || !editor.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+                if (typeof isEditorVisuallyEmpty === 'function' && isEditorVisuallyEmpty(editor)) {
+                    ensureEditorHasEditableLine(true);
+                    const firstLine = editor.querySelector('div:not(#epa-kurumsal-antet):not(#epa-kurumsal-footer), p');
+                    if (firstLine) firstLine.style.fontFamily = fontStack;
+                    syncSavedRangeAfterCommand();
+                    markDocumentModified('Yazı Tipi (' + fontVal + ')');
+                    showToast(`Yazı tipi "${fontVal}" olarak ayarlandı.`);
+                } else {
+                    showToast('Lütfen önce kağıt üzerinde metni seçin veya bir paragrafa tıklayın.', 'warning');
+                }
+                if (selectEl) selectEl.value = '';
+                return;
+            }
+
+            const range = sel.getRangeAt(0);
+            if (range.collapsed) {
+                let block = range.startContainer;
+                if (block.nodeType === 3) block = block.parentElement;
+                while (block && block !== editor && !['P', 'DIV', 'LI', 'TD', 'TH', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6'].includes(block.tagName)) {
+                    block = block.parentElement;
+                }
+                if (block && block !== editor && !block.closest('#epa-kurumsal-antet, #epa-kurumsal-footer, .page-break-indicator')) {
+                    block.style.fontFamily = fontStack;
+                    block.querySelectorAll('[style*="font-family"], font[face], .dynamic-field').forEach(el => {
+                        if (el.closest('#epa-kurumsal-antet, #epa-kurumsal-footer, .page-break-indicator')) return;
+                        if (el.tagName === 'FONT') el.removeAttribute('face');
+                        el.style.fontFamily = fontStack;
+                    });
+                    syncSavedRangeAfterCommand();
+                    markDocumentModified('Yazı Tipi (' + fontVal + ')');
+                    showToast(`Paragraf yazı tipi "${fontVal}" yapıldı.`);
+                } else {
+                    document.execCommand('fontName', false, fontVal);
+                    syncSavedRangeAfterCommand();
+                    markDocumentModified('Yazı Tipi (' + fontVal + ')');
+                }
+                if (selectEl) selectEl.value = '';
+                return;
+            }
+
+            try { document.execCommand('styleWithCSS', false, true); } catch (_) {}
+            document.execCommand('fontName', false, fontVal);
+            try { document.execCommand('styleWithCSS', false, false); } catch (_) {}
+
+            if (sel.rangeCount > 0) {
+                const activeRange = sel.getRangeAt(0);
+                editor.querySelectorAll('span, font, p, div, td, th, li, b, strong, i, em, u, h1, h2, h3, h4, h5, h6').forEach(el => {
+                    if (el.closest('#epa-kurumsal-antet, #epa-kurumsal-footer, .page-break-indicator')) return;
+                    if (!activeRange.intersectsNode(el)) return;
+                    if (el.classList.contains('dynamic-field')) {
+                        el.style.fontFamily = fontStack;
+                    } else if (sel.containsNode(el, false)) {
+                        if (el.tagName === 'FONT' && el.hasAttribute('face')) {
+                            el.removeAttribute('face');
+                            el.style.fontFamily = fontStack;
+                        } else if (el.style && el.style.fontFamily) {
+                            el.style.fontFamily = fontStack;
+                        }
+                    }
+                });
+            }
+
+            syncSavedRangeAfterCommand();
+            if (selectEl) selectEl.value = '';
+            markDocumentModified('Yazı Tipi (' + fontVal + ')');
+            showToast(`Yazı tipi "${fontVal}" uygulandı.`);
+        }
+
+        const EDITOR_PT_STEPS = [8, 9, 10, 10.5, 11, 12, 13, 14, 16, 18, 20, 22, 24, 28, 32];
         function changeFontSize(dir) {
-            if (dir === 'increase' && currentEditorFontStep < 7) currentEditorFontStep++;
-            if (dir === 'decrease' && currentEditorFontStep > 1) currentEditorFontStep--;
-            document.getElementById('a4Document').focus();
-            document.execCommand('fontSize', false, currentEditorFontStep);
-            markDocumentModified('Yazı Boyutu');
+            const editor = document.getElementById('a4Document');
+            const hasRestored = restoreEditorSelection();
+            const sel = window.getSelection();
+
+            if (!hasRestored || !sel || sel.rangeCount === 0 || !editor.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+                showToast('Lütfen önce kağıt üzerinde boyutunu değiştirmek istediğiniz metni seçin.', 'warning');
+                return;
+            }
+
+            const range = sel.getRangeAt(0);
+            let refEl = range.startContainer;
+            if (refEl.nodeType === 3) refEl = refEl.parentElement;
+            if (!refEl || refEl === editor) {
+                refEl = editor.querySelector('div:not(#epa-kurumsal-antet):not(#epa-kurumsal-footer), p') || editor;
+            }
+
+            const computedPx = parseFloat(window.getComputedStyle(refEl).fontSize) || 14.67;
+            const currentPt = computedPx * 0.75;
+
+            let stepIdx = 0;
+            let minDiff = Infinity;
+            EDITOR_PT_STEPS.forEach((pt, idx) => {
+                const diff = Math.abs(pt - currentPt);
+                if (diff < minDiff) { minDiff = diff; stepIdx = idx; }
+            });
+
+            if (dir === 'increase' && stepIdx < EDITOR_PT_STEPS.length - 1) stepIdx++;
+            else if (dir === 'decrease' && stepIdx > 0) stepIdx--;
+            const targetPt = EDITOR_PT_STEPS[stepIdx];
+
+            if (range.collapsed) {
+                let block = refEl;
+                while (block && block !== editor && !['P', 'DIV', 'LI', 'TD', 'TH', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6'].includes(block.tagName)) {
+                    block = block.parentElement;
+                }
+                if (block && block !== editor && !block.closest('#epa-kurumsal-antet, #epa-kurumsal-footer, .page-break-indicator')) {
+                    block.style.fontSize = targetPt + 'pt';
+                    block.querySelectorAll('[style*="font-size"], font[size], .dynamic-field').forEach(el => {
+                        if (el.closest('#epa-kurumsal-antet, #epa-kurumsal-footer, .page-break-indicator')) return;
+                        if (el.tagName === 'FONT') el.removeAttribute('size');
+                        el.style.fontSize = targetPt + 'pt';
+                    });
+                    syncSavedRangeAfterCommand();
+                    markDocumentModified('Yazı Boyutu (' + targetPt + 'pt)');
+                    showToast(`Paragraf boyutu ${targetPt}pt yapıldı.`);
+                }
+                return;
+            }
+
+            try { document.execCommand('styleWithCSS', false, false); } catch (_) {}
+            document.execCommand('fontSize', false, '7');
+
+            editor.querySelectorAll('font[size="7"]').forEach(fEl => {
+                if (fEl.closest('#epa-kurumsal-antet, #epa-kurumsal-footer, .page-break-indicator')) return;
+                fEl.removeAttribute('size');
+                fEl.style.fontSize = targetPt + 'pt';
+            });
+
+            if (sel.rangeCount > 0) {
+                const activeRange = sel.getRangeAt(0);
+                editor.querySelectorAll('span, font, .dynamic-field').forEach(el => {
+                    if (el.closest('#epa-kurumsal-antet, #epa-kurumsal-footer, .page-break-indicator')) return;
+                    if (!activeRange.intersectsNode(el)) return;
+                    if (el.classList.contains('dynamic-field')) {
+                        el.style.fontSize = targetPt + 'pt';
+                    } else if (sel.containsNode(el, false) && el.style && el.style.fontSize) {
+                        el.style.fontSize = targetPt + 'pt';
+                    }
+                });
+            }
+
+            syncSavedRangeAfterCommand();
+            markDocumentModified('Yazı Boyutu (' + targetPt + 'pt)');
+        }
+
+        function isLeafEditableBlock(el, editor) {
+            if (!el || el === editor) return false;
+            if (el.id === 'epa-kurumsal-antet' || el.id === 'epa-kurumsal-footer' || el.classList?.contains('page-break-indicator')) return false;
+            if (el.closest('#epa-kurumsal-antet, #epa-kurumsal-footer, .page-break-indicator')) return false;
+            const blockTags = ['P', 'DIV', 'LI', 'TD', 'TH', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'BLOCKQUOTE'];
+            if (!blockTags.includes(el.tagName)) return false;
+            const hasChildBlock = Array.from(el.children).some(ch =>
+                blockTags.includes(ch.tagName) || ch.tagName === 'TABLE' || ch.tagName === 'UL' || ch.tagName === 'OL'
+            );
+            if (!hasChildBlock) return true;
+            return Array.from(el.childNodes).some(n => n.nodeType === 3 && n.nodeValue.trim().length > 0);
         }
 
         function changeLineHeight(val) {
+            const selectEl = document.getElementById('lineHeightSelect');
             if (!val) return;
             const editor = document.getElementById('a4Document');
-            let node = savedSelectionRange ? savedSelectionRange.commonAncestorContainer : null;
-            if (node && node.nodeType === 3) node = node.parentNode;
-            while (node && node !== editor && !['DIV', 'P', 'TD'].includes(node.nodeName)) node = node.parentNode;
-            if (node && node.style) {
-                node.style.lineHeight = val;
-                markDocumentModified('Satır Aralığı');
+            const hasRestored = restoreEditorSelection();
+            const sel = window.getSelection();
+
+            if (!hasRestored || !sel || sel.rangeCount === 0 || !editor.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+                if (typeof isEditorVisuallyEmpty === 'function' && isEditorVisuallyEmpty(editor)) {
+                    ensureEditorHasEditableLine(true);
+                    const firstLine = editor.querySelector('div:not(#epa-kurumsal-antet):not(#epa-kurumsal-footer), p');
+                    if (firstLine) firstLine.style.lineHeight = val;
+                    syncSavedRangeAfterCommand();
+                    markDocumentModified('Satır Aralığı (' + val + ')');
+                    showToast(`Satır aralığı ${val} olarak ayarlandı.`);
+                } else {
+                    showToast('Lütfen önce kağıt üzerinde satır aralığını değiştirmek istediğiniz metni seçin veya paragrafa tıklayın.', 'warning');
+                }
+                if (selectEl) selectEl.value = '';
+                return;
             }
-            document.getElementById('lineHeightSelect').value = '';
+
+            const range = sel.getRangeAt(0);
+            let targetBlocks = [];
+
+            if (range.collapsed) {
+                let node = range.startContainer;
+                if (node.nodeType === 3) node = node.parentElement;
+                while (node && node !== editor && !['P', 'DIV', 'LI', 'TD', 'TH', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'BLOCKQUOTE'].includes(node.tagName)) {
+                    node = node.parentElement;
+                }
+                if (node && node !== editor && !node.closest('#epa-kurumsal-antet, #epa-kurumsal-footer, .page-break-indicator')) {
+                    targetBlocks.push(node);
+                }
+            } else {
+                editor.querySelectorAll('p, div, li, td, th, h1, h2, h3, h4, h5, h6, blockquote').forEach(el => {
+                    if (isLeafEditableBlock(el, editor) && range.intersectsNode(el)) {
+                        targetBlocks.push(el);
+                    }
+                });
+            }
+
+            // Doğrudan #a4Document altında sarmalayıcısız düz metin satırları varsa otomatik <div> içine al
+            if (targetBlocks.length === 0) {
+                const sc = range.startContainer, so = range.startOffset, ec = range.endContainer, eo = range.endOffset;
+                const blockSet = new Set(['DIV', 'P', 'TABLE', 'UL', 'OL', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'BLOCKQUOTE', 'HR']);
+                let run = [];
+                const createdWrappers = [];
+                const flushRun = () => {
+                    if (!run.length) return;
+                    const touchesRange = run.some(n => range.intersectsNode(n));
+                    const hasContent = run.some(n => (n.nodeType === 3 && n.nodeValue.trim() !== '') || (n.nodeType === 1 && n.tagName !== 'BR'));
+                    if (touchesRange && hasContent) {
+                        const wrap = document.createElement('div');
+                        editor.insertBefore(wrap, run[0]);
+                        run.forEach(n => wrap.appendChild(n));
+                        createdWrappers.push(wrap);
+                    }
+                    run = [];
+                };
+                Array.from(editor.childNodes).forEach(n => {
+                    if (n.nodeType === 1 && (blockSet.has(n.tagName) || n.id === 'epa-kurumsal-antet' || n.id === 'epa-kurumsal-footer' || n.classList?.contains('page-break-indicator'))) {
+                        flushRun();
+                    } else {
+                        run.push(n);
+                    }
+                });
+                flushRun();
+                targetBlocks = createdWrappers;
+
+                if (sc && ec && editor.contains(sc) && editor.contains(ec)) {
+                    try {
+                        const restored = document.createRange();
+                        restored.setStart(sc, so);
+                        restored.setEnd(ec, eo);
+                        sel.removeAllRanges();
+                        sel.addRange(restored);
+                    } catch (_) {}
+                }
+            }
+
+            if (targetBlocks.length > 0) {
+                targetBlocks.forEach(blk => {
+                    blk.style.lineHeight = val;
+                    blk.querySelectorAll('[style*="line-height"]').forEach(inner => {
+                        if (!inner.closest('#epa-kurumsal-antet, #epa-kurumsal-footer, .page-break-indicator')) {
+                            inner.style.lineHeight = '';
+                        }
+                    });
+                });
+                syncSavedRangeAfterCommand();
+                markDocumentModified('Satır Aralığı (' + val + ')');
+                showToast(`Satır aralığı ${val} uygulandı.`);
+            }
+
+            if (selectEl) selectEl.value = '';
         }
 
         function customJustify() {
-            document.getElementById('a4Document').focus();
+            restoreEditorSelection();
             document.execCommand('justifyFull', false, null);
+            syncSavedRangeAfterCommand();
             markDocumentModified('İki Yana Yaslama');
         }
 
